@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { listSpecies, type Plant, type PlantInput } from '../api/plants'
+import type { Plant, PlantInput, Species } from '../api/plants'
+import SpeciesPicker from './SpeciesPicker'
 
 type Props = {
   initial?: Plant
@@ -16,24 +16,16 @@ function toNumber(value: string): number | null {
 
 export default function PlantForm({ initial, busy, error, onSubmit, onCancel }: Props) {
   const [nickname, setNickname] = useState(initial?.nickname ?? '')
-  const [speciesId, setSpeciesId] = useState<string>(
-    initial?.species ? String(initial.species.id) : '',
-  )
+  const [species, setSpecies] = useState<Species | null>(initial?.species ?? null)
   const [plantedOn, setPlantedOn] = useState(initial?.planted_on ?? '')
   const [notes, setNotes] = useState(initial?.notes ?? '')
   const [minOverride, setMinOverride] = useState(initial?.moisture_min_override?.toString() ?? '')
   const [maxOverride, setMaxOverride] = useState(initial?.moisture_max_override?.toString() ?? '')
   const [localError, setLocalError] = useState<string | null>(null)
 
-  const { data: speciesList } = useQuery({
-    queryKey: ['species', 'all'],
-    queryFn: () => listSpecies('', 50),
-  })
-
-  const selected = speciesList?.find((s) => String(s.id) === speciesId)
   const speciesRange =
-    selected?.moisture_min_pct != null && selected?.moisture_max_pct != null
-      ? `${selected.moisture_min_pct}–${selected.moisture_max_pct} %`
+    species?.moisture_min_pct != null && species?.moisture_max_pct != null
+      ? `${species.moisture_min_pct}–${species.moisture_max_pct} %`
       : null
 
   function handleSubmit(event: FormEvent) {
@@ -55,7 +47,7 @@ export default function PlantForm({ initial, busy, error, onSubmit, onCancel }: 
     setLocalError(null)
     onSubmit({
       nickname: nickname.trim(),
-      species_id: speciesId ? Number(speciesId) : null,
+      species_id: species?.id ?? null,
       planted_on: plantedOn || null,
       notes: notes.trim() || null,
       moisture_min_override: min,
@@ -78,26 +70,16 @@ export default function PlantForm({ initial, busy, error, onSubmit, onCancel }: 
           placeholder="Balcony lavender" className={input} />
       </label>
 
-      <label className="block text-sm font-medium text-gray-700">
-        Species (optional)
-        <select value={speciesId} onChange={(e) => setSpeciesId(e.target.value)} className={input}>
-          <option value="">— Not chosen —</option>
-          {speciesList?.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.common_name}
-              {s.scientific_name ? ` (${s.scientific_name})` : ''}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <div className="grid grid-cols-2 gap-3">
-        <label className="block text-sm font-medium text-gray-700">
-          Planted on (optional)
-          <input type="date" value={plantedOn}
-            onChange={(e) => setPlantedOn(e.target.value)} className={input} />
-        </label>
+      <div>
+        <span className="block text-sm font-medium text-gray-700">Species (optional)</span>
+        <SpeciesPicker value={species} onChange={setSpecies} />
       </div>
+
+      <label className="block text-sm font-medium text-gray-700">
+        Planted on (optional)
+        <input type="date" value={plantedOn}
+          onChange={(e) => setPlantedOn(e.target.value)} className={input} />
+      </label>
 
       <fieldset className="rounded border border-gray-200 p-3">
         <legend className="px-1 text-sm font-medium text-gray-700">
