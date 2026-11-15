@@ -4,6 +4,7 @@ import { useAuth } from './auth/AuthContext'
 import Layout from './components/Layout'
 import AuthPage from './pages/AuthPage'
 import GardensPage from './pages/GardensPage'
+import GardenDetailPage from './pages/GardenDetailPage'
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
@@ -25,6 +26,7 @@ export default function App() {
         }
       >
         <Route path="/" element={<GardensPage />} />
+        <Route path="/gardens/:gardenId" element={<GardenDetailPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

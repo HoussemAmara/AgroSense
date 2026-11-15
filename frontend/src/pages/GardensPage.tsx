@@ -5,6 +5,7 @@ import {
   type Garden, type GardenInput,
 } from '../api/gardens'
 import GardenForm from '../components/GardenForm'
+import { Link } from 'react-router-dom'
 
 export default function GardensPage() {
   const queryClient = useQueryClient()
@@ -80,7 +81,11 @@ export default function GardensPage() {
       <div className="grid gap-4 sm:grid-cols-2">
         {gardens?.map((garden) => (
           <div key={garden.id} className="rounded-xl bg-white p-4 shadow">
-            <h2 className="text-lg font-semibold text-green-900">{garden.name}</h2>
+            <h2 className="text-lg font-semibold text-green-900">
+              <Link to={`/gardens/${garden.id}`} className="hover:underline">
+                {garden.name}
+              </Link>
+            </h2>
             <p className="mt-1 text-sm text-gray-600">
               {garden.latitude !== null && garden.longitude !== null
                 ? `Location: ${garden.latitude}, ${garden.longitude}`
