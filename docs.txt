@@ -1,0 +1,11 @@
+open docker desktop
+root:
+docker compose up -d
+docker compose ps
+backend:
+cd C:\Houssem\3DNI\GL\AgroSense\backend
+.venv\Scripts\activate
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+frontend:
+cd C:\Houssem\3DNI\GL\AgroSense\frontend
+npm run dev

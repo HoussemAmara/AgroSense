@@ -1,3 +1,4 @@
+
 from datetime import date, datetime
 
 from pydantic import (
@@ -8,6 +9,7 @@ from pydantic import (
     computed_field,
     model_validator,
 )
+
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -49,6 +51,7 @@ class GardenRead(BaseModel):
     longitude: float | None
     timezone: str | None
     created_at: datetime
+
 
 class SpeciesRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -123,3 +126,37 @@ class PlantRead(BaseModel):
         if self.moisture_max_override is not None:
             return self.moisture_max_override
         return self.species.moisture_max_pct if self.species else None
+
+
+class SensorReadingCreate(BaseModel):
+    soil_raw: int = Field(ge=0, le=4095)
+    soil_moisture: float | None = Field(default=None, ge=0, le=100)
+    water_raw: int = Field(ge=0, le=4095)
+    water_level: float | None = Field(default=None, ge=0, le=100)
+
+
+class SensorReadingRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    recorded_at: datetime
+    soil_raw: int
+    soil_moisture: float | None
+    water_raw: int
+    water_level: float | None
+
+
+class PlantMoistureReadingCreate(BaseModel):
+    plant_id: int
+    moisture: float = Field(ge=0, le=100)
+    recorded_at: datetime
+
+
+class PlantMoistureReadingRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    plant_id: int
+    moisture: float
+    recorded_at: datetime
+    created_at: datetime

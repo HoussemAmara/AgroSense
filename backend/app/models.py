@@ -1,6 +1,19 @@
-from datetime import date, datetime
 
-from sqlalchemy import Date, DateTime, Float, ForeignKey, String, Text, func
+from datetime import date, datetime
+from decimal import Decimal
+
+from sqlalchemy import (
+    BigInteger,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Identity,
+    Numeric,
+    String,
+    Text,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -85,3 +98,60 @@ class Plant(Base):
 
     garden: Mapped["Garden"] = relationship(back_populates="plants")
     species: Mapped["Species | None"] = relationship(back_populates="plants")
+    moisture_readings: Mapped[list["PlantMoistureReading"]] = relationship(
+        back_populates="plant", cascade="all, delete-orphan"
+    )
+
+
+class PlantMoistureReading(Base):
+    __tablename__ = "plant_moisture_readings"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    plant_id: Mapped[int] = mapped_column(
+        ForeignKey("plants.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+    moisture: Mapped[float] = mapped_column(Float, nullable=False)
+
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        index=True,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+    )
+
+    plant: Mapped["Plant"] = relationship(back_populates="moisture_readings")
+
+
+class SensorReading(Base):
+    __tablename__ = "sensor_readings"
+
+    id: Mapped[int] = mapped_column(
+        BigInteger,
+        Identity(always=True),
+        primary_key=True,
+    )
+
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+    )
+
+    soil_raw: Mapped[int] = mapped_column(nullable=False)
+    soil_moisture: Mapped[Decimal | None] = mapped_column(
+        Numeric(5, 2),
+        nullable=True,
+    )
+
+    water_raw: Mapped[int] = mapped_column(nullable=False)
+    water_level: Mapped[Decimal | None] = mapped_column(
+        Numeric(5, 2),
+        nullable=True,
+    )
